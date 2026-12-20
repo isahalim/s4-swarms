@@ -51,19 +51,32 @@
     dots = pts.map(([x, y], i) => ({
       hx: x, hy: y, x: x + (Math.random() - 0.5) * 60, y: y + (Math.random() - 0.5) * 60, vx: 0, vy: 0,
       s: size, a: (Math.random() - 0.5) * 0.5, sp: glyphSprite(i, size),
+      // Idle life: each one drifts around its spot, sways, and now and then hops.
+      ph: Math.random() * 6.28, fx: 0.6 + Math.random() * 0.8, fy: 0.5 + Math.random() * 0.9,
+      amp: step * (0.12 + Math.random() * 0.12), hop: 2 + Math.random() * 8,
     }));
     if (reduce) dots.forEach(d => { d.x = d.hx; d.y = d.hy; });
   }
-  function tick() {
+  function tick(now = 0) {
+    const sec = now / 1000;
     ctx.clearRect(0, 0, W, H);
     for (const d of dots) {
+      // Where this glyphling wants to be right now: its home spot plus a small wander.
+      let ox = 0, oy = 0, sway = 0, jump = 0;
+      if (!reduce) {
+        ox = Math.sin(sec * d.fx + d.ph) * d.amp;
+        oy = Math.cos(sec * d.fy + d.ph * 1.3) * d.amp;
+        sway = Math.sin(sec * (d.fx + 0.7) + d.ph) * 0.18;
+        const hp = (sec + d.ph * 3) % d.hop;           // a quick hop every few seconds
+        if (hp < 0.35) jump = Math.sin(hp / 0.35 * Math.PI) * d.s * 0.4;
+      }
       const dx = d.x - mouse.x, dy = d.y - mouse.y, dd = dx * dx + dy * dy, R = 90;
       if (dd < R * R) { const f = (R - Math.sqrt(dd)) / R; d.vx += dx * f * 0.08; d.vy += dy * f * 0.08; }
-      d.vx += (d.hx - d.x) * 0.02; d.vy += (d.hy - d.y) * 0.02;
+      d.vx += (d.hx + ox - d.x) * 0.02; d.vy += (d.hy + oy - d.y) * 0.02;
       d.vx *= 0.86; d.vy *= 0.86; d.x += d.vx; d.y += d.vy;
       // Each point of the logo is a tiny black glyphling with its own one-off shape.
-      const sp = d.sp, tilt = d.a + d.vx * 0.04, w = d.s, h = d.s * 1.2;
-      ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(tilt);
+      const sp = d.sp, tilt = d.a + sway + d.vx * 0.04, w = d.s, h = d.s * 1.2;
+      ctx.save(); ctx.translate(d.x, d.y - jump); ctx.rotate(tilt);
       ctx.drawImage(sp, -w / 2, -h / 2, w, h);
       ctx.restore();
     }
