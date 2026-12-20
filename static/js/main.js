@@ -40,15 +40,16 @@
     o.font = `700 ${fs * 0.5}px "Space Grotesk", Inter, sans-serif`;
     o.fillText('4', W / 2 + fs * 0.27, H / 2 - fs * 0.2);
     const data = o.getImageData(0, 0, W, H).data;
-    const step = Math.max(5, Math.round(W / 190));
+    const step = Math.max(10, Math.round(W / 100));
     const pts = [];
     for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (data[(y * W + x) * 4 + 3] > 128) pts.push([x, y]);
     let minX = Infinity, maxX = -Infinity;
     pts.forEach(([x]) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); });
     // Each team member owns one span of the logo, like a span of the timeline.
+    const xs = pts.map(p => p[0]).sort((p, q) => p - q);
     dots = pts.map(([x, y]) => {
-      const k = Math.min(3, Math.floor((x - minX) / ((maxX - minX + 1) / 4)));
-      return { hx: x, hy: y, x: x + (Math.random() - 0.5) * 60, y: y + (Math.random() - 0.5) * 60, vx: 0, vy: 0, c: AGENT[k], r: step * 0.36 };
+      const k = Math.min(3, Math.floor(xs.indexOf(x) / xs.length * 4)); // equal share of the logo per member
+      return { hx: x, hy: y, x: x + (Math.random() - 0.5) * 60, y: y + (Math.random() - 0.5) * 60, vx: 0, vy: 0, k, s: step * (1.1 + Math.random() * 0.3), a: (Math.random() - 0.5) * 0.9 };
     });
     if (reduce) dots.forEach(d => { d.x = d.hx; d.y = d.hy; });
   }
@@ -59,8 +60,12 @@
       if (dd < R * R) { const f = (R - Math.sqrt(dd)) / R; d.vx += dx * f * 0.08; d.vy += dy * f * 0.08; }
       d.vx += (d.hx - d.x) * 0.02; d.vy += (d.hy - d.y) * 0.02;
       d.vx *= 0.86; d.vy *= 0.86; d.x += d.vx; d.y += d.vy;
-      ctx.fillStyle = d.c;
-      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.2832); ctx.fill();
+      // Each point of the logo is a tiny glyphling, tilted a little, in its member's shape.
+      const sp = SPRITES[d.k], tilt = d.a + d.vx * 0.04, w = d.s, h = d.s * 1.2;
+      if (!sp) continue;
+      ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(tilt);
+      ctx.drawImage(sp, -w / 2, -h / 2, w, h);
+      ctx.restore();
     }
     if (swarmRun && !reduce) requestAnimationFrame(tick);
   }
@@ -73,7 +78,15 @@
   });
   let rz;
   const swarmResize = new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { buildSwarm(); if (reduce) tick(); }, 120); });
-  (document.fonts?.ready || Promise.resolve()).then(() => {
+  // Pre-render the four glyphling mascots once, as images, so the swarm stays fast.
+  const SPRITES = [];
+  const sprites = Promise.all(['g1', 'g2', 'g3', 'g4'].map((id, k) => new Promise(res => {
+    const img = new Image();
+    img.onload = () => { SPRITES[k] = img; res(); };
+    img.onerror = res;
+    img.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120">${document.getElementById(id).innerHTML}</svg>`);
+  })));
+  Promise.all([document.fonts?.ready, sprites]).then(() => {
     buildSwarm(); tick(); swarmObs.observe(cv); swarmResize.observe(cv);
   });
 
