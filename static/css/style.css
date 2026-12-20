@@ -133,10 +133,15 @@ section.ink .muted { color: #b9b9b6 }
 .tl .tr { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: center; margin: 6px 0 }
 .tl .shots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; height: 30px }
 .tl .shot { border-radius: 4px; background: #444; position: relative; overflow: hidden }
-.tl .shot::after { content: ""; position: absolute; inset: 0; background: var(--col); transform: scaleX(0); transform-origin: left; animation: fill 9s infinite; animation-delay: var(--d) }
-@keyframes fill { 0%, 5% { transform: scaleX(0) } 20%, 85% { transform: scaleX(1) } 100% { transform: scaleX(0) } }
+.tl .shot { display: grid; place-items: center; transition: background .35s ease }
+.tl .shot b { font-size: 12px; font-weight: 600; color: #9a9a97 }
+.tl .shot.done { background: var(--col) }
+.tl .shot.done b { color: #fff }
+.tl .shot.now { box-shadow: inset 0 0 0 2px #fff; background: color-mix(in srgb, var(--col) 35%, #444) }
+.tl .shot.now b { color: #fff }
+.tl .ruler .ticks { display: flex; justify-content: space-between; color: #9a9a97; font-size: 12px }
+.tl .owners svg { width: 18px; height: 22px; vertical-align: -6px; margin-right: 6px }
 .tl .owners { display: grid; grid-template-columns: 64px repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px; color: #c9c9c6 }
-.tl .owners span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--col); margin-right: 6px; vertical-align: -1px }
 
 /* Video showcase (after VEFX-Bench) */
 .show { margin-top: 30px; display: grid; gap: 34px }

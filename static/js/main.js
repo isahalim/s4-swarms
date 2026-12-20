@@ -104,13 +104,27 @@
   document.querySelectorAll('section[id]').forEach(s => secObs.observe(s));
 
   // ---------- Timeline drawing ----------
-  const fillTrack = (id, offset) => {
+  // 3 tracks x 12 shots. Member k starts on columns 3k..3k+2 and edits its 9 shots one at a time.
+  const TRACKS = ['#tl-v', '#tl-e', '#tl-a'];
+  const TOOLS_BY_TRACK = [['T', 'F', 'R', 'O'], ['R', 'O', 'R', 'F'], ['T', 'T', 'T', 'T']];
+  TRACKS.forEach((id, t) => {
     $(id).innerHTML = Array.from({ length: 12 }, (_, i) => {
-      const a = Math.floor(i / 3);
-      return `<div class="shot" style="--col:${AGENT[a]};--d:${(i % 3) * 0.9 + a * 0.25 + offset}s"></div>`;
+      const k = Math.floor(i / 3);
+      return `<div class="shot" data-k="${k}" style="--col:${AGENT[k]}"><b>${TOOLS_BY_TRACK[t][(i * 3 + t + k) % 4]}</b></div>`;
     }).join('');
+  });
+  $('#tl-own').innerHTML = '<span></span>' + AGENT.map((c, k) => `<span style="--col:${c}"><svg viewBox="0 0 100 120" aria-hidden="true"><use href="#g${k + 1}"/></svg>Member ${k + 1}</span>`).join('');
+  // Order each member works in: its three columns, track by track.
+  const jobs = AGENT.map((_, k) => TRACKS.flatMap(id => [0, 1, 2].map(j => $(id).children[k * 3 + j])));
+  let step = 0;
+  const tlTick = () => {
+    jobs.forEach(list => list.forEach((el, i) => {
+      el.classList.toggle('done', i < step);
+      el.classList.toggle('now', i === step);
+    }));
+    step = step >= 12 ? 0 : step + 1; // 9 edits, then a short pause, then start again
   };
-  fillTrack('#tl-v', 0); fillTrack('#tl-e', 0.5); fillTrack('#tl-a', 1);
+  if (reduce) { step = 9; tlTick(); } else { tlTick(); setInterval(tlTick, 900); }
 
   // ---------- Tools ----------
   const TOOLS = [

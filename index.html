@@ -143,13 +143,14 @@
     <p class="eyebrow"><b>03</b> / Playground</p>
     <h2>A small, fast, checkable editing world</h2>
     <p class="lead">To train a team, it has to try thousands of jobs. Real video editing is too slow for that. So we built S4-Edit-Lite: a small editing world where every job can be checked by a program.</p>
-    <div class="tl" aria-label="Drawing of a video timeline with three tracks. Four team members, each in a colour, fill in the shots of their own part.">
+    <div class="tl" aria-label="Drawing of a one-minute video timeline. Columns are moments in the video, rows are the three tracks. Four team members, each in its own colour, edit the shots in their part of the minute one by one; a box fills in when its edit is done.">
+      <div class="tr ruler"><span></span><div class="ticks"><span>0:00</span><span>0:15</span><span>0:30</span><span>0:45</span><span>1:00</span></div></div>
       <div class="tr"><span>Video</span><div class="shots" id="tl-v"></div></div>
       <div class="tr"><span>Effects</span><div class="shots" id="tl-e"></div></div>
       <div class="tr"><span>Audio</span><div class="shots" id="tl-a"></div></div>
-      <div class="owners"><span></span><span style="--col:var(--a1)">Member 1</span><span style="--col:var(--a2)">Member 2</span><span style="--col:var(--a3)">Member 3</span><span style="--col:var(--a4)">Member 4</span></div>
+      <div class="owners" id="tl-own"></div>
     </div>
-    <p class="note">A moving drawing, not a recording. Each colour is one glyphling. In the real runs, no member owns a fixed part: they choose.</p>
+    <p class="note">A moving drawing, not a recording. Each box is one shot (about 5 seconds) on one track. Read left to right as time: the 12 columns make one minute of video. Each member starts on its own quarter of the minute and edits those shots one at a time; the box with the white outline is the one being edited now, and the letter says which tool it needs (T trim, O outline, F fill in, R restyle). A box turns the member's colour when its edit is done. In the real runs, no member is given a fixed part: they choose.</p>
     <div class="two">
       <div>
         <h3>What the team sees</h3>
