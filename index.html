@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S⁴: Sophisticated Scaling of Spatiotemporal Swarms</title>
+<meta name="claude:search" content="Project website for S⁴, a research project that trains teams of small AI models to edit one video together and to look at each other's work instead of only sending messages. It has a moving dot logo, plain-language sections on the idea and the editing playground, a video gallery and results charts that stay empty until real experiment results arrive. It resembles an academic project page for a machine learning paper.">
+<meta name="description" content="S⁴ trains teams of small AI models to edit video together, and to look at each other's work, not only talk.">
+<meta name="theme-color" content="#2b2b2b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20120%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%230173B2%22%20stroke-width%3D%2211%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M54%2049%20C%2060%2062%2C%2082%2064%2C%2078%2084%20C%2074%20106%2C%2036%20106%2C%2026%2092%22/%3E%3Cpath%20d%3D%22M62%2021%20C%2068%2013%2C%2078%2014%2C%2082%2022%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2232%22%20r%3D%2217%22%20fill%3D%22%23fff%22%20stroke%3D%22%230173B2%22%20stroke-width%3D%229%22/%3E%3Cg%20class%3D%22pupil%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2232%22%20r%3D%226.5%22%20fill%3D%22%231b1b1b%22/%3E%3Ccircle%20cx%3D%2252.2%22%20cy%3D%2229.6%22%20r%3D%222%22%20fill%3D%22%23fff%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="g1" viewBox="0 0 100 120"><g fill="none" stroke="#0173B2" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M54 49 C 60 62, 82 64, 78 84 C 74 106, 36 106, 26 92"/><path d="M62 21 C 68 13, 78 14, 82 22"/></g><circle cx="50" cy="32" r="17" fill="#fff" stroke="#0173B2" stroke-width="9"/><g class="pupil"><circle cx="50" cy="32" r="6.5" fill="#1b1b1b"/><circle cx="52.2" cy="29.6" r="2" fill="#fff"/></g></symbol><symbol id="g2" viewBox="0 0 100 120"><g fill="none" stroke="#029E73" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M62 108 L62 14 L22 74 L86 74"/></g><circle cx="40" cy="47" r="17" fill="#fff" stroke="#029E73" stroke-width="9"/><g class="pupil"><circle cx="40" cy="47" r="6.5" fill="#1b1b1b"/><circle cx="42.2" cy="44.6" r="2" fill="#fff"/></g></symbol><symbol id="g3" viewBox="0 0 100 120"><g fill="none" stroke="#DE8F05" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M26 18 L84 60 L26 102 Z"/></g><circle cx="46" cy="60" r="17" fill="#fff" stroke="#DE8F05" stroke-width="9"/><g class="pupil"><circle cx="46" cy="60" r="6.5" fill="#1b1b1b"/><circle cx="48.2" cy="57.6" r="2" fill="#fff"/></g></symbol><symbol id="g4" viewBox="0 0 100 120"><g fill="none" stroke="#CC78BC" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M80 34 A 34 34 0 1 0 80 86"/><path d="M80 34 L88 28"/><path d="M80 86 L88 92"/></g><circle cx="58" cy="60" r="17" fill="#fff" stroke="#CC78BC" stroke-width="9"/><g class="pupil"><circle cx="58" cy="60" r="6.5" fill="#1b1b1b"/><circle cx="60.2" cy="57.6" r="2" fill="#fff"/></g></symbol></defs></svg>
+
+<nav class="toc" id="toc" aria-label="Sections">
+  <div class="row">
+    <a href="#idea">The idea</a>
+    <a href="#look">Talk or look</a>
+    <a href="#learn">How it learns</a>
+    <a href="#playground">Playground</a>
+    <a href="#videos">Videos</a>
+    <a href="#results">Results</a>
+    <a href="#size">Team size</a>
+    <a href="#cost">Cost</a>
+    <a href="#questions">Questions</a>
+    <a href="#cite">Cite</a>
+  </div>
+</nav>
+
+<header class="hero" id="hero">
+  <nav aria-label="Top">
+    <a href="#look">Method</a>
+    <a href="#playground">Playground</a>
+    <a href="#results">Results</a>
+    <a href="#cite">Citation</a>
+  </nav>
+  <canvas id="swarm" aria-label="The letters S4 drawn by hundreds of moving dots in four colours. Each colour is one team member."></canvas>
+  <p class="cap">each dot is a team member · move your mouse through the logo</p>
+  <div class="crew" id="crew" aria-label="The four team mascots: little one-eyed creatures shaped like S, 4, a play button and a C."></div>
+  <h1>S⁴: Sophisticated Scaling of Spatiotemporal Swarms</h1>
+  <p class="tag">We teach a team of small AI models to edit one video together, and to look at each other's work instead of only talking.</p>
+  <p class="who" id="authors">Authors will be listed when the paper is submitted.</p>
+  <div class="btns">
+    <a class="btn solid" aria-disabled="true">Paper <em>coming soon</em></a>
+    <a class="btn" href="https://github.com/isahalim/s4-swarms">Code</a>
+    <a class="btn" href="#cite">Cite</a>
+  </div>
+</header>
+
+<section id="idea">
+  <div class="wrap narrow">
+    <p class="eyebrow">The question</p>
+    <h2>Can a team of small AI models edit one video together?</h2>
+    <p class="lead">Editing a long video is a lot of small jobs. Cut this shot. Remove that object. Change the look of the last scene. A team could do these jobs at the same time, and finish faster than one editor working alone.</p>
+    <p>But teams waste effort. They talk too much. Two members start the same job. Each one loads the same heavy tool. They read the same frames of video again and again. And sometimes one member breaks what another just fixed.</p>
+    <p>S⁴ trains a small team to avoid this waste. Every team member is a copy of the same small model. The team gets one shared score for the whole job. Members can send messages to each other, as in the earlier <a href="https://arxiv.org/abs/2611.08615">s³ project</a>. They also get one new skill: they can <b>look</b> at what a teammate has already done, without asking.</p>
+    <div class="meet">
+      <div class="meet-row"><svg><use href="#g1"/></svg><svg><use href="#g2"/></svg><svg><use href="#g3"/></svg><svg><use href="#g4"/></svg></div>
+      <p><b>Meet the team.</b> We draw each team member as a glyphling: a small creature with one camera-lens eye and a letter for a body. The eye is there because looking is the new skill. In the real runs every member is the same model; the shapes only help you tell them apart in our drawings.</p>
+    </div>
+    <div class="status" id="status">
+      <span class="dot" aria-hidden="true"></span>
+      <div><b>Experiments are running now.</b> This page shows only real numbers from those runs. The video, results, team size and cost sections stay empty until results arrive. <span id="updated"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="look">
+  <div class="wrap">
+    <p class="eyebrow"><b>01</b> / Talk or look</p>
+    <h2>Why look, and not only talk?</h2>
+    <p class="lead">There are two ways to learn what a teammate is doing. You can wait for them to tell you, or you can go and look.</p>
+    <div class="two">
+      <div class="card tell">
+        <div class="k">Talking</div>
+        <p>When one member sends a message to the team, every other member has to read it. With 4 members, one message is read 3 times. With 32 members, it is read 31 times. The cost grows with the size of the team.</p>
+      </div>
+      <div class="card look">
+        <div class="k">Looking</div>
+        <p>When one member looks at a teammate's recent work, only that one member reads it. Nobody else is interrupted. The cost is the same for a team of 4 or a team of 32.</p>
+      </div>
+    </div>
+    <figure class="fig">
+      <svg viewBox="0 0 900 300" role="img" aria-label="Left: the S-shaped member sends a message and three teammates each have to read a copy. Right: the 4-shaped member looks at one teammate and gets one short summary back; the others are not disturbed.">
+        <g font-family="Inter, sans-serif" font-size="15">
+          <text x="210" y="24" text-anchor="middle" font-weight="600" fill="currentColor">Talking: everyone reads it</text>
+<use href="#g1" x="44" y="104" width="72" height="86"/>
+          <g stroke="#0173B2" stroke-width="2.5" fill="none" marker-end="url(#ah1)">
+            <path d="M112 140 L300 70"/><path d="M118 150 L300 150"/><path d="M112 160 L300 230"/>
+          </g>
+          <use href="#g2" x="308" y="34" width="54" height="64"/><use href="#g3" x="308" y="118" width="54" height="64"/><use href="#g4" x="308" y="203" width="54" height="64"/>
+          <g fill="#0173B2" font-size="12" font-weight="600"><text x="366" y="56">+1 to read</text><text x="366" y="140">+1 to read</text><text x="366" y="225">+1 to read</text></g>
+          <text x="210" y="290" text-anchor="middle" fill="#5f5f5f">1 message, read 3 times</text>
+
+          <line x1="450" y1="30" x2="450" y2="280" stroke="#ccc" stroke-dasharray="4 5"/>
+
+          <text x="690" y="24" text-anchor="middle" font-weight="600" fill="currentColor">Looking: only the looker reads it</text>
+          <use href="#g2" x="524" y="104" width="72" height="86"/>
+          <use href="#g1" x="788" y="34" width="54" height="64" opacity=".45"/><use href="#g3" x="788" y="118" width="54" height="64"/><use href="#g4" x="788" y="203" width="54" height="64" opacity=".45"/>
+          <path d="M594 140 L780 140" stroke="#029E73" stroke-width="2.5" stroke-dasharray="7 6" fill="none" marker-end="url(#ah2)"/>
+          <rect x="600" y="160" width="176" height="58" rx="8" fill="none" stroke="#029E73" stroke-width="2"/>
+          <text x="687" y="184" text-anchor="middle" fill="currentColor" font-size="13">short summary:</text>
+          <text x="687" y="204" text-anchor="middle" fill="currentColor" font-size="13">job, last steps, changes</text>
+          <path d="M600 190 L590 172" stroke="#029E73" stroke-width="2" fill="none" marker-end="url(#ah2)"/>
+          <text x="690" y="290" text-anchor="middle" fill="#5f5f5f">1 look, read once</text>
+        </g>
+        <defs>
+          <marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0173B2"/></marker>
+          <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#029E73"/></marker>
+        </defs>
+      </svg>
+      <figcaption>A drawing of the idea, not a result. A look returns a short summary of one teammate: the job they are on, their last few steps, what they changed on the timeline, and which frames they already read (so the looker does not read them again).</figcaption>
+    </figure>
+    <p style="margin-top:24px">We do not tell the team when to look. The team learns it: when looking is worth it, whom to look at, and how far back. Sometimes we hide the shared timeline, so the team has to learn that looking is useful.</p>
+  </div>
+</section>
+
+<section id="learn">
+  <div class="wrap narrow">
+    <p class="eyebrow"><b>02</b> / How it learns</p>
+    <h2>The team learns from one shared score</h2>
+    <p class="lead">No member is told what role to play. The team learns by trying a task many times and keeping what worked.</p>
+    <ol class="steps">
+      <li><div><b>Give the team a job.</b> For example: "Trim the intro, remove the microphone at 0:12, and make the ending look like a painting."</div></li>
+      <li><div><b>Let them work.</b> Each member picks part of the video, uses editing tools, sends messages, or looks at a teammate.</div></li>
+      <li><div><b>Check the result.</b> Simple automatic checks test whether the final video does what was asked. Close tries get partial credit.</div></li>
+      <li><div><b>Count the waste.</b> Words written, heavy tools loaded, frames read more than once, and time spent waiting.</div></li>
+      <li><div><b>Learn.</b> The team tries the same job 8 times. It does more of what scored better than its own average, and less of what scored worse.</div></li>
+    </ol>
+    <div class="eq" role="img" aria-label="team score equals success times one minus cost">
+      team score = <span class="s">success</span> × (1 − <span class="c">cost</span>)
+    </div>
+    <p>Cost only counts when the job succeeds. So the team never learns to give up just to save effort. In s³, the cost was the number of <span style="color:var(--c-tell);font-weight:600">words</span> written. In S⁴, the cost also counts heavy tool loads, frames read twice, and time spent waiting for the slowest member.</p>
+  </div>
+</section>
+
+<section class="band" id="playground">
+  <div class="wrap">
+    <p class="eyebrow"><b>03</b> / Playground</p>
+    <h2>A small, fast, checkable editing world</h2>
+    <p class="lead">To train a team, it has to try thousands of jobs. Real video editing is too slow for that. So we built S4-Edit-Lite: a small editing world where every job can be checked by a program.</p>
+    <div class="tl" aria-label="Drawing of a video timeline with three tracks. Four team members, each in a colour, fill in the shots of their own part.">
+      <div class="tr"><span>Video</span><div class="shots" id="tl-v"></div></div>
+      <div class="tr"><span>Effects</span><div class="shots" id="tl-e"></div></div>
+      <div class="tr"><span>Audio</span><div class="shots" id="tl-a"></div></div>
+      <div class="owners"><span></span><span style="--col:var(--a1)">Member 1</span><span style="--col:var(--a2)">Member 2</span><span style="--col:var(--a3)">Member 3</span><span style="--col:var(--a4)">Member 4</span></div>
+    </div>
+    <p class="note">A moving drawing, not a recording. Each colour is one glyphling. In the real runs, no member owns a fixed part: they choose.</p>
+    <div class="two">
+      <div>
+        <h3>What the team sees</h3>
+        <p>A timeline with three tracks (video, effects, audio), cut into shots. The clips are small, low-resolution copies so the world runs fast. The models read text, so they see the video through what tools tell them: short descriptions of frames, object outlines, and the timeline itself.</p>
+      </div>
+      <div>
+        <h3>What makes it realistic</h3>
+        <p>Heavy tools take seconds to load onto the graphics card, and the card has limited room. Once a member has a tool loaded, using it again is free. Reading frames takes time too. A team that plans well loads each tool once and reads each frame once.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:12px">The tools</h3>
+    <div class="tools" id="tools"></div>
+    <p class="small muted">Every team member is a copy of Qwen3 (1.7B), a small open model. All copies share the same weights, and their names are shuffled every time, so the same team can later run with more or fewer members.</p>
+  </div>
+</section>
+
+<section id="videos">
+  <div class="wrap wide">
+    <p class="eyebrow"><b>04</b> / Videos</p>
+    <h2>See the team at work</h2>
+    <p class="lead">Each row shows one editing job. The original video sits next to the edits made by one model working alone and by teams that talk, look, or both.</p>
+    <div class="show" id="show"></div>
+  </div>
+</section>
+
+<section class="band" id="results">
+  <div class="wrap">
+    <p class="eyebrow"><b>05</b> / Results</p>
+    <h2>Does looking help?</h2>
+    <p class="lead">We train teams of 4 in four ways: no talking and no looking, talking only, looking only, and both. Each way is trained 3 times with different random starts.</p>
+    <div id="res"></div>
+  </div>
+</section>
+
+<section id="size">
+  <div class="wrap">
+    <p class="eyebrow"><b>06</b> / Team size</p>
+    <h2>What happens with bigger teams?</h2>
+    <p class="lead">Every team practices with 4 members. Then we test it with 2, 4, 8, 16 and 32 members, on longer videos, without any more practice.</p>
+    <p>In s³, teams that could only talk kept a large lead at 8 members, lost much of it at 12, and every method struggled at 16. Talking gets more expensive as the team grows. Looking does not. We test whether that keeps the team working at larger sizes.</p>
+    <div id="scale"></div>
+  </div>
+</section>
+
+<section class="band" id="cost">
+  <div class="wrap">
+    <p class="eyebrow"><b>07</b> / Cost</p>
+    <h2>Same quality, less waste?</h2>
+    <p class="lead">A good team is not just right. It is right without wasting work. Each point is one trained team: how often it finished the job, against how much it spent. Up and to the left is better.</p>
+    <p>We also compare against one model working alone, given the same total budget, and against picking the best of several solo tries.</p>
+    <div id="pareto"></div>
+  </div>
+</section>
+
+<section class="ink" id="questions">
+  <div class="wrap">
+    <p class="eyebrow" style="color:#b9b9b6"><b style="color:#fff">08</b> / Questions</p>
+    <h2>What we are testing</h2>
+    <p class="lead muted">These are open questions, not findings. The answers will come from the runs above.</p>
+    <div class="qs">
+      <div class="q"><b>Does looking replace talking?</b><span>If members can look, do they send fewer messages and still finish the job?</span></div>
+      <div class="q"><b>Do members split the work on their own?</b><span>When loading tools and re-reading frames costs points, does each member stick to the tools and footage it already has?</span></div>
+      <div class="q"><b>Does it hold up in bigger teams?</b><span>Does a team that practiced with 4 members still work with 16 or 32?</span></div>
+      <div class="q"><b>Is a team worth it?</b><span>With the same budget, does a team beat one model working alone, or the best of several solo tries?</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="built">
+  <div class="wrap narrow">
+    <p class="eyebrow">Built on</p>
+    <h2>Work we build on</h2>
+    <ul class="refs">
+      <li><a href="https://arxiv.org/abs/2611.08615">s³: Simple Scaling of Swarms</a>. The training recipe: one shared model, one team score, and free messaging.</li>
+      <li><a href="https://arxiv.org/abs/2604.16272">VEFX-Bench</a>. A scorer that rates video edits, which we use to check a sample of the team's final videos.</li>
+      <li>CoMO. A way to give credit to the one message that changed the outcome. We extend it to looks.</li>
+      <li>SAM 2.1, ProPainter, SVEET and VACE. The open editing tools the team uses.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="cite">
+  <div class="wrap narrow">
+    <p class="eyebrow">Citation</p>
+    <h2>Cite this work</h2>
+    <p>The full citation will appear here when the paper is out.</p>
+    <div class="cite">
+      <button type="button" id="copy">Copy</button>
+<pre><code id="bib">@misc{s4swarms2027,
+  title = {S⁴: Sophisticated Scaling of Spatiotemporal Swarms},
+  year  = {2027},
+  note  = {Project page: https://github.com/isahalim/s4-swarms}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">S⁴ project · <a href="https://github.com/isahalim/s4-swarms">GitHub</a> · Every number on this page comes from a real run. Nothing is filled in by hand.</div>
+</footer>
+
+<script src="static/js/main.js"></script>
+</body>
+</html>
