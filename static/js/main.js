@@ -40,17 +40,18 @@
     o.font = `700 ${fs * 0.5}px "Space Grotesk", Inter, sans-serif`;
     o.fillText('4', W / 2 + fs * 0.27, H / 2 - fs * 0.2);
     const data = o.getImageData(0, 0, W, H).data;
-    const step = Math.max(10, Math.round(W / 100));
+    const step = Math.max(14, Math.round(W / 58));
     const pts = [];
     for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (data[(y * W + x) * 4 + 3] > 128) pts.push([x, y]);
     let minX = Infinity, maxX = -Infinity;
     pts.forEach(([x]) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); });
     // Each team member owns one span of the logo, like a span of the timeline.
     const xs = pts.map(p => p[0]).sort((p, q) => p - q);
-    dots = pts.map(([x, y]) => {
-      const k = Math.min(3, Math.floor(xs.indexOf(x) / xs.length * 4)); // equal share of the logo per member
-      return { hx: x, hy: y, x: x + (Math.random() - 0.5) * 60, y: y + (Math.random() - 0.5) * 60, vx: 0, vy: 0, k, s: step * (1.1 + Math.random() * 0.3), a: (Math.random() - 0.5) * 0.9 };
-    });
+    const size = step * 1.3;
+    dots = pts.map(([x, y], i) => ({
+      hx: x, hy: y, x: x + (Math.random() - 0.5) * 60, y: y + (Math.random() - 0.5) * 60, vx: 0, vy: 0,
+      s: size, a: (Math.random() - 0.5) * 0.5, sp: glyphSprite(i, size),
+    }));
     if (reduce) dots.forEach(d => { d.x = d.hx; d.y = d.hy; });
   }
   function tick() {
@@ -60,9 +61,8 @@
       if (dd < R * R) { const f = (R - Math.sqrt(dd)) / R; d.vx += dx * f * 0.08; d.vy += dy * f * 0.08; }
       d.vx += (d.hx - d.x) * 0.02; d.vy += (d.hy - d.y) * 0.02;
       d.vx *= 0.86; d.vy *= 0.86; d.x += d.vx; d.y += d.vy;
-      // Each point of the logo is a tiny glyphling, tilted a little, in its member's shape.
-      const sp = SPRITES[d.k], tilt = d.a + d.vx * 0.04, w = d.s, h = d.s * 1.2;
-      if (!sp) continue;
+      // Each point of the logo is a tiny black glyphling with its own one-off shape.
+      const sp = d.sp, tilt = d.a + d.vx * 0.04, w = d.s, h = d.s * 1.2;
       ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(tilt);
       ctx.drawImage(sp, -w / 2, -h / 2, w, h);
       ctx.restore();
@@ -78,14 +78,47 @@
   });
   let rz;
   const swarmResize = new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { buildSwarm(); if (reduce) tick(); }, 120); });
-  // Pre-render the four glyphling mascots once, as images, so the swarm stays fast.
-  const SPRITES = [];
-  const sprites = Promise.all(['g1', 'g2', 'g3', 'g4'].map((id, k) => new Promise(res => {
-    const img = new Image();
-    img.onload = () => { SPRITES[k] = img; res(); };
-    img.onerror = res;
-    img.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120">${document.getElementById(id).innerHTML}</svg>`);
-  })));
+  // Every glyphling in the logo gets its own shape: one lens eye plus 2-3 ink strokes
+  // (arms, hooks, loops, arcs), picked from a seeded random generator so no two match.
+  // Drawn once into a small canvas each, so the swarm stays fast.
+  function glyphSprite(seed, size) {
+    let t = (seed + 1) * 2654435761 >>> 0;
+    const rnd = () => ((t = (t ^ (t << 13)) >>> 0, t = (t ^ (t >>> 17)) >>> 0, t = (t ^ (t << 5)) >>> 0) % 10000) / 10000;
+    const dpr = Math.min(devicePixelRatio || 1, 2), S = Math.ceil(size * dpr);
+    const c = document.createElement('canvas');
+    c.width = S; c.height = Math.ceil(S * 1.2);
+    const g = c.getContext('2d');
+    g.scale(S / 100, S / 100);
+    const ex = 50, ey = 60, er = 15, TAU = Math.PI * 2;
+    const parts = [];
+    const n = 2 + (rnd() < 0.45 ? 1 : 0);
+    const base = rnd() * TAU;
+    for (let i = 0; i < n; i++) {
+      const ang = base + i * TAU / n + (rnd() - 0.5) * 1.2;
+      const sx = ex + Math.cos(ang) * er, sy = ey + Math.sin(ang) * er;
+      const L = 18 + rnd() * 22, kind = Math.floor(rnd() * 5);
+      const tx = ex + Math.cos(ang) * (er + L), ty = ey + Math.sin(ang) * (er + L);
+      const side = rnd() < 0.5 ? -1 : 1, bend = ang + side * Math.PI / 2;
+      parts.push(p => {
+        p.moveTo(sx, sy);
+        if (kind === 0) { p.lineTo(tx, ty); }                                              // straight arm
+        else if (kind === 1) { p.lineTo(tx, ty); p.lineTo(tx + Math.cos(bend) * 12, ty + Math.sin(bend) * 12); } // bent arm
+        else if (kind === 2) { p.quadraticCurveTo(tx + Math.cos(bend) * 16, ty + Math.sin(bend) * 16, tx, ty); } // curved arm
+        else if (kind === 3) { p.lineTo(tx, ty); p.moveTo(tx + 6, ty); p.arc(tx, ty, 6, 0, TAU); }          // arm with a ring
+        else { const r = er + 10 + rnd() * 6, a2 = ang + side * (1.2 + rnd() * 1.6);                     // arc hugging the eye
+          p.moveTo(ex + Math.cos(ang) * r, ey + Math.sin(ang) * r); p.arc(ex, ey, r, ang, a2, side < 0); }
+      });
+    }
+    const trace = () => { g.beginPath(); parts.forEach(f => f(g)); g.moveTo(ex + er, ey); g.arc(ex, ey, er, 0, TAU); };
+    g.lineCap = g.lineJoin = 'round';
+    trace(); g.strokeStyle = '#d9d9d6'; g.lineWidth = 15; g.stroke();     // light rim so black reads on the dark hero
+    trace(); g.strokeStyle = '#000'; g.lineWidth = 10; g.stroke();        // black body
+    g.beginPath(); g.arc(ex, ey, er - 4, 0, TAU); g.fillStyle = '#fff'; g.fill();  // eye white
+    const pa = rnd() * TAU;
+    g.beginPath(); g.arc(ex + Math.cos(pa) * 3, ey + Math.sin(pa) * 3, 5.5, 0, TAU); g.fillStyle = '#000'; g.fill(); // pupil
+    return c;
+  }
+  const sprites = Promise.resolve();
   Promise.all([document.fonts?.ready, sprites]).then(() => {
     buildSwarm(); tick(); swarmObs.observe(cv); swarmResize.observe(cv);
   });
